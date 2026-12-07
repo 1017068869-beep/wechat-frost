@@ -32,6 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let screenshotBundles = ["com.apple.screencaptureui", "com.apple.screenshot.launcher"]
     private let screenshotOwners: Set<String> = ["截屏", "Screenshot", "screencaptureui", "screencapture"]
     private var wechatPIDs: Set<pid_t> = []
+    /// ChatGPT 里的 Codex 小宠物。窗口拥有者名是 ChatGPT，包名是 com.openai.codex。
+    private var codexPIDs: Set<pid_t> = []
     private let myPID = ProcessInfo.processInfo.processIdentifier
     private let ignoredOwners: Set<String> = [
         "Window Server", "Dock", "程序坞", "Notification Center", "通知中心",
@@ -128,6 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         refreshWeChatPIDs(mainPID: wechatPID)
+        refreshCodexPIDs()
         var seen = Set<CGWindowID>()
         var moved = false
         for window in list where wechatPIDs.contains(window.pid) && window.layer == 0 && window.alpha > 0.01 {
@@ -187,6 +190,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// 只比较光标和上一轮记下的矩形。
     /// 鼠标在微信自己的弹窗、公众号窗口或输入法候选框上时，底下那扇微信窗口也保持掀开。
+    /// Codex 小宠物是一块几乎全透明的悬浮层，不参与这个判断。
     private func syncMouse() {
         guard !paused else { return }
         let shot = screenshotIsActive()
@@ -261,9 +265,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 continue
             }
             if window.layer >= 1_000_000 { continue }
+            if isCodexPet(window) { continue }
             if window.rect.contains(point) { return window }
         }
         return nil
+    }
+
+    /// kCGFloatingWindowLevel。小宠物用这个层级铺在普通窗口上面。
+    private let codexPetLayer = 3
+
+    /// 铺满一整块屏幕的那扇几乎全透明，宠物本体是另一小块。两者都不是用户拿来挡住微信的窗口。
+    private func isCodexPet(_ window: ListedWindow) -> Bool {
+        guard window.layer == codexPetLayer else { return false }
+        if codexPIDs.contains(window.pid) { return true }
+        return window.owner == "ChatGPT" || window.owner == "Codex"
+    }
+
+    private func refreshCodexPIDs() {
+        var ids = Set<pid_t>()
+        for app in NSWorkspace.shared.runningApplications where app.bundleIdentifier == "com.openai.codex" {
+            ids.insert(app.processIdentifier)
+        }
+        codexPIDs = ids
     }
 
     private func isInputMethod(_ window: ListedWindow) -> Bool {
