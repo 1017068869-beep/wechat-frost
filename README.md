@@ -28,7 +28,7 @@ xattr -dr com.apple.quarantine /Applications/微信磨砂.app
 
 ## Windows
 
-下载 [Releases](https://github.com/1017068869-beep/wechat-frost/releases) 里的 `微信磨砂-windows.zip`，解压，双击「微信磨砂.exe」。通知区域出现划掉的眼睛，就是在运行。`微信磨砂.exe.config` 要和 exe 放在同一层，不要只拷 exe。
+下载 [wechat-frost-windows.zip](https://github.com/1017068869-beep/wechat-frost/releases/download/windows/wechat-frost-windows.zip)，解压，双击「微信磨砂.exe」。通知区域出现划掉的眼睛，就是在运行。`微信磨砂.exe.config` 要和 exe 放在同一层，不要只拷 exe。
 
 需要 Windows 10 或 Windows 11。微信窗口要开着，缩在托盘里时没有东西可盖。
 
