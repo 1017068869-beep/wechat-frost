@@ -1,7 +1,7 @@
 #!/bin/bash
-# 编出「微信磨砂.app」并打成 dist/微信磨砂.zip，给朋友转发。
+# 在 macos/ 里编出「微信磨砂.app」，并打成 dist/微信磨砂.zip。
 # 设置了 SIGN_ID 时改为 Developer ID 签名、公证、钉票据。
-# 产物在 dist/。不覆盖旁边正在用的那份 App。
+# 产物只写在 macos/dist/，不覆盖「应用程序」里正在用的那一份。
 # 私钥和 App 专用密码只留在钥匙串里，不要写进这个文件。
 set -euo pipefail
 cd "$(dirname "$0")"
